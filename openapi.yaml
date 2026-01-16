@@ -1,0 +1,173 @@
+openapi: 3.0.3
+info:
+  title: Device Energy Usage API
+  description: API for managing devices and tracking their energy consumption.
+  version: 1.0.0
+
+servers:
+  - url: https://api.energy.example.com/v1
+
+paths:
+
+  /devices:
+    get:
+      summary: List devices
+      operationId: ListDevices
+      parameters:
+        - $ref: "#/components/parameters/PageSize"
+        - $ref: "#/components/parameters/PageToken"
+      responses:
+        "200":
+          description: A list of devices
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListDevicesResponse"
+
+    post:
+      summary: Create a device
+      operationId: CreateDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Device"
+      responses:
+        "201":
+          description: Device created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+
+  /devices/{device}:
+    get:
+      summary: Get a device
+      operationId: GetDevice
+      parameters:
+        - $ref: "#/components/parameters/DeviceName"
+      responses:
+        "200":
+          description: Device details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+
+    delete:
+      summary: Delete a device
+      operationId: DeleteDevice
+      parameters:
+        - $ref: "#/components/parameters/DeviceName"
+      responses:
+        "204":
+          description: Device deleted
+
+  /devices/{device}/energyReadings:
+    post:
+      summary: Create an energy reading
+      operationId: CreateEnergyReading
+      parameters:
+        - $ref: "#/components/parameters/DeviceName"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnergyReading"
+      responses:
+        "201":
+          description: Energy reading recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnergyReading"
+
+    get:
+      summary: List energy readings
+      operationId: ListEnergyReadings
+      parameters:
+        - $ref: "#/components/parameters/DeviceName"
+        - $ref: "#/components/parameters/PageSize"
+        - $ref: "#/components/parameters/PageToken"
+      responses:
+        "200":
+          description: List of energy readings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListEnergyReadingsResponse"
+
+components:
+
+  parameters:
+    DeviceName:
+      name: device
+      in: path
+      required: true
+      schema:
+        type: string
+        example: devices/device-123
+
+    PageSize:
+      name: page_size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+
+    PageToken:
+      name: page_token
+      in: query
+      schema:
+        type: string
+
+  schemas:
+
+    Device:
+      type: object
+      required: [name, display_name]
+      properties:
+        name:
+          type: string
+          example: devices/device-123
+        display_name:
+          type: string
+        location:
+          type: string
+        create_time:
+          type: string
+          format: date-time
+
+    EnergyReading:
+      type: object
+      required: [timestamp, energy_kwh]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        energy_kwh:
+          type: number
+          format: float
+
+    ListDevicesResponse:
+      type: object
+      properties:
+        devices:
+          type: array
+          items:
+            $ref: "#/components/schemas/Device"
+        next_page_token:
+          type: string
+
+    ListEnergyReadingsResponse:
+      type: object
+      properties:
+        energy_readings:
+          type: array
+          items:
+            $ref: "#/components/schemas/EnergyReading"
+        next_page_token:
+          type: string
